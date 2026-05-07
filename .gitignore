@@ -36,3 +36,5 @@ Thumbs.db
 *.log
 kaggle_data/
 archive.zip
+._*
+.DS_Store

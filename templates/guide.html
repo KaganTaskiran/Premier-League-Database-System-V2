@@ -1,0 +1,944 @@
+{% extends "base.html" %}
+{% block title %}Veritabanı Rehberi — Premier League DB{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-journal-code text-warning me-2"></i>Veritabanı Rehberi
+        </h2>
+        <p class="text-muted mb-0">Premier League veritabanı üzerinden tüm DB konuları — Relational Algebra'dan PL/SQL'e</p>
+    </div>
+    <span class="badge bg-pl-purple fs-6 px-3 py-2">
+        <i class="bi bi-database-fill me-1"></i>10 Konu
+    </span>
+</div>
+
+<!-- Topic Badges -->
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <span class="badge bg-secondary">Relational Algebra</span>
+    <span class="badge bg-secondary">SQL Querying</span>
+    <span class="badge bg-secondary">GROUP BY / HAVING</span>
+    <span class="badge bg-secondary">Subqueries</span>
+    <span class="badge bg-secondary">CREATE TABLE</span>
+    <span class="badge bg-secondary">INSERT INTO</span>
+    <span class="badge bg-secondary">Aggregate + Correlated</span>
+    <span class="badge bg-secondary">Views & Indexes</span>
+    <span class="badge bg-secondary">PL/SQL</span>
+    <span class="badge bg-secondary">ER Diagram</span>
+</div>
+
+<div class="row g-4">
+
+    <!-- ══ SIDEBAR ══ -->
+    <div class="col-lg-3">
+        <div class="sticky-top" style="top: 76px;">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-pl-purple text-white fw-semibold">
+                    <i class="bi bi-list-ul me-2"></i>Konular
+                </div>
+                <div class="list-group list-group-flush small" id="guide-nav">
+                    <a href="#ra"        class="list-group-item list-group-item-action py-2"><i class="bi bi-calculator me-2 text-muted"></i>Relational Algebra</a>
+                    <a href="#querying"  class="list-group-item list-group-item-action py-2"><i class="bi bi-search me-2 text-muted"></i>DB Querying</a>
+                    <a href="#groupby"   class="list-group-item list-group-item-action py-2"><i class="bi bi-bar-chart me-2 text-muted"></i>GROUP BY</a>
+                    <a href="#subquery"  class="list-group-item list-group-item-action py-2"><i class="bi bi-diagram-3 me-2 text-muted"></i>Subqueries</a>
+                    <a href="#ddl"       class="list-group-item list-group-item-action py-2"><i class="bi bi-table me-2 text-muted"></i>CREATE TABLE (DDL)</a>
+                    <a href="#insert"    class="list-group-item list-group-item-action py-2"><i class="bi bi-plus-circle me-2 text-muted"></i>INSERT INTO</a>
+                    <a href="#aggregate" class="list-group-item list-group-item-action py-2"><i class="bi bi-sigma me-2 text-muted"></i>Aggregate + Correlated</a>
+                    <a href="#objects"   class="list-group-item list-group-item-action py-2"><i class="bi bi-layers me-2 text-muted"></i>Views & Indexes</a>
+                    <a href="#plsql"     class="list-group-item list-group-item-action py-2"><i class="bi bi-gear-wide-connected me-2 text-muted"></i>PL/SQL Programming</a>
+                    <a href="#er"        class="list-group-item list-group-item-action py-2"><i class="bi bi-diagram-2 me-2 text-muted"></i>ER Diyagramı</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ MAIN CONTENT ══ -->
+    <div class="col-lg-9"
+         data-bs-spy="scroll"
+         data-bs-target="#guide-nav"
+         data-bs-smooth-scroll="true"
+         tabindex="0"
+         style="overflow-y: auto;">
+
+        <!-- ── 1. RELATIONAL ALGEBRA ── -->
+        <div id="ra" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-calculator me-2"></i>
+                <strong>1. Relational Algebra</strong>
+                <small class="ms-2 opacity-75">Sorguların matematiksel temeli</small>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small mb-3">Veritabanı sorgularının matematiksel altyapısı — her operatörün SQL karşılığıyla Premier League örnekleri.</p>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border h-100 text-center">
+                            <div class="card-body py-3">
+                                <div class="fs-3 fw-bold text-primary mb-1" style="font-family:Georgia,serif;">σ</div>
+                                <div class="fw-semibold small">Select</div>
+                                <div class="text-muted" style="font-size:11px;">Satır filtreler — WHERE</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border h-100 text-center">
+                            <div class="card-body py-3">
+                                <div class="fs-3 fw-bold text-success mb-1" style="font-family:Georgia,serif;">π</div>
+                                <div class="fw-semibold small">Project</div>
+                                <div class="text-muted" style="font-size:11px;">Sütun seçer — SELECT cols</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border h-100 text-center">
+                            <div class="card-body py-3">
+                                <div class="fs-3 fw-bold text-warning mb-1" style="font-family:Georgia,serif;">⋈</div>
+                                <div class="fw-semibold small">Natural Join</div>
+                                <div class="text-muted" style="font-size:11px;">Tabloları birleştirir</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border h-100 text-center">
+                            <div class="card-body py-3">
+                                <div class="fs-3 fw-bold text-danger mb-1" style="font-family:Georgia,serif;">∪</div>
+                                <div class="fw-semibold small">Union</div>
+                                <div class="text-muted" style="font-size:11px;">Sonuçları birleştirir</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border h-100 text-center">
+                            <div class="card-body py-3">
+                                <div class="fs-3 fw-bold text-info mb-1" style="font-family:Georgia,serif;">∩</div>
+                                <div class="fw-semibold small">Intersection</div>
+                                <div class="text-muted" style="font-size:11px;">Kesişim — INTERSECT</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border h-100 text-center">
+                            <div class="card-body py-3">
+                                <div class="fs-3 fw-bold text-secondary mb-1" style="font-family:Georgia,serif;">−</div>
+                                <div class="fw-semibold small">Difference</div>
+                                <div class="text-muted" style="font-size:11px;">Fark — NOT IN</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border h-100 text-center">
+                            <div class="card-body py-3">
+                                <div class="fs-3 fw-bold text-primary mb-1" style="font-family:Georgia,serif;">×</div>
+                                <div class="fw-semibold small">Cartesian</div>
+                                <div class="text-muted" style="font-size:11px;">Çarpım — CROSS JOIN</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border h-100 text-center">
+                            <div class="card-body py-3">
+                                <div class="fs-3 fw-bold text-success mb-1" style="font-family:Georgia,serif;">ρ</div>
+                                <div class="fw-semibold small">Rename</div>
+                                <div class="text-muted" style="font-size:11px;">Yeniden adlandırma</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12.5px; line-height:1.7;"><code class="language-sql">-- ① Select: İngiliz oyuncuları getir
+-- σ nationality='English' (Player)
+SELECT * FROM Player WHERE nationality = 'English';
+
+-- ② Project: Sadece ad ve pozisyon
+-- π first_name, last_name, position (Player)
+SELECT first_name, last_name, position FROM Player;
+
+-- ③ Select + Project — birleşik kullanım
+-- π first_name, last_name ( σ position='Forward' (Player) )
+SELECT first_name, last_name FROM Player WHERE position = 'Forward';
+
+-- ④ Natural Join: Oyuncu ⋈ Kulüp
+-- Player ⋈ Club  (club_id üzerinden)
+SELECT p.first_name, p.last_name, c.name AS club, c.stadium
+FROM Player p JOIN Club c ON p.club_id = c.club_id;
+
+-- ⑤ Union: Ev sahibi VEYA deplasman takımları
+-- π home_club_id (Match) ∪ π away_club_id (Match)
+SELECT home_club_id AS club_id FROM `Match` WHERE season='2024/25'
+UNION
+SELECT away_club_id AS club_id FROM `Match` WHERE season='2024/25';
+
+-- ⑥ Difference: Hiç gol atmamış oyuncular
+-- π player_id (Player) − π player_id (σ goals>0 (PlayerStatistics))
+SELECT player_id FROM Player
+WHERE player_id NOT IN (SELECT player_id FROM PlayerStatistics WHERE goals > 0);</code></pre>
+            </div>
+        </div>
+
+        <!-- ── 2. DB QUERYING ── -->
+        <div id="querying" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-search me-2"></i>
+                <strong>2. Database Querying</strong>
+                <small class="ms-2 opacity-75">SELECT, JOIN, WHERE, ORDER BY</small>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info py-2 small mb-3">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <strong>Temel SELECT yapısı:</strong> SELECT [sütunlar] → FROM [tablo] → WHERE [koşul] → ORDER BY [sıralama] → LIMIT [sayı]
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold text-muted text-uppercase" style="font-size:11px; letter-spacing:.5px;">Temel SELECT</h6>
+                        <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Piyasa değerine göre
+-- en pahalı 10 forvet
+SELECT
+    first_name, last_name,
+    jersey_number,
+    market_value
+FROM Player
+WHERE position = 'Forward'
+ORDER BY market_value DESC
+LIMIT 10;</code></pre>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold text-muted text-uppercase" style="font-size:11px; letter-spacing:.5px;">JOIN ile Sorgulama</h6>
+                        <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Oyuncu + Kulüp + Antrenör
+SELECT
+    p.first_name, p.last_name,
+    c.name AS club,
+    co.first_name AS coach
+FROM Player p
+JOIN Club c
+    ON p.club_id = c.club_id
+LEFT JOIN Coach co
+    ON co.club_id = c.club_id
+WHERE c.city = 'Manchester'
+ORDER BY p.last_name;</code></pre>
+                    </div>
+                </div>
+
+                <h6 class="fw-semibold text-muted text-uppercase mt-3 mb-2" style="font-size:11px; letter-spacing:.5px;">Çoklu JOIN — Maç Sonuçları</h6>
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">SELECT
+    m.match_date,  m.gameweek,
+    hc.name        AS home_team,
+    m.home_score,  m.away_score,
+    ac.name        AS away_team,
+    CASE
+        WHEN m.home_score > m.away_score THEN hc.name
+        WHEN m.away_score > m.home_score THEN ac.name
+        ELSE 'Berabere'
+    END AS result
+FROM `Match` m
+JOIN Club hc ON m.home_club_id = hc.club_id
+JOIN Club ac ON m.away_club_id = ac.club_id
+WHERE m.season = '2024/25'
+ORDER BY m.gameweek, m.match_date;</code></pre>
+            </div>
+        </div>
+
+        <!-- ── 3. GROUP BY ── -->
+        <div id="groupby" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-bar-chart me-2"></i>
+                <strong>3. GROUP BY</strong>
+                <small class="ms-2 opacity-75">Gruplandırma ve HAVING</small>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning py-2 small mb-3">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    <strong>WHERE vs HAVING:</strong> WHERE gruplamadan önce çalışır, aggregate fonksiyon kullanamaz.
+                    HAVING gruplamadan sonra çalışır — <code>HAVING SUM(goals) &gt; 10</code> gibi.
+                </div>
+
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- ① Pozisyona göre oyuncu sayısı ve ortalama değer
+SELECT
+    position,
+    COUNT(*)                     AS player_count,
+    ROUND(AVG(market_value), 2)  AS avg_market_value,
+    MAX(market_value)            AS max_value
+FROM Player
+WHERE market_value IS NOT NULL
+GROUP BY position
+ORDER BY avg_market_value DESC;
+
+-- ② Kulüp bazlı sezon gol istatistikleri — HAVING ile filtre
+SELECT
+    c.name                           AS club,
+    SUM(ps.goals)                    AS total_goals,
+    SUM(ps.assists)                  AS total_assists,
+    COUNT(DISTINCT ps.player_id)     AS contributors
+FROM PlayerStatistics ps
+JOIN Player  p  ON ps.player_id = p.player_id
+JOIN Club    c  ON p.club_id    = c.club_id
+JOIN `Match` m  ON ps.match_id  = m.match_id
+WHERE m.season = '2024/25'
+GROUP BY c.club_id, c.name
+HAVING total_goals >= 30
+ORDER BY total_goals DESC;
+
+-- ③ ROLLUP — pozisyon bazlı ara toplamlar
+SELECT
+    COALESCE(position, 'TOPLAM') AS position,
+    COUNT(*)                     AS player_count,
+    ROUND(AVG(market_value), 0)  AS avg_value
+FROM Player WHERE market_value IS NOT NULL
+GROUP BY position WITH ROLLUP;</code></pre>
+
+                <h6 class="fw-semibold text-muted mt-3 mb-2 small">Örnek Çıktı</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped table-bordered small">
+                        <thead class="table-dark">
+                            <tr><th>club</th><th>total_goals</th><th>total_assists</th><th>contributors</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Manchester City</td><td>89</td><td>71</td><td>18</td></tr>
+                            <tr><td>Arsenal</td><td>83</td><td>67</td><td>16</td></tr>
+                            <tr><td>Liverpool</td><td>79</td><td>62</td><td>17</td></tr>
+                            <tr><td>Chelsea</td><td>74</td><td>58</td><td>19</td></tr>
+                        </tbody>
+                    </table>
+                    <small class="text-muted fst-italic">* Örnek çıktı</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── 4. SUBQUERIES ── -->
+        <div id="subquery" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-diagram-3 me-2"></i>
+                <strong>4. Subqueries &amp; Nested Queries</strong>
+                <small class="ms-2 opacity-75">Scalar, IN, EXISTS, FROM</small>
+            </div>
+            <div class="card-body">
+
+                <div class="row g-2 mb-3">
+                    <div class="col-auto"><span class="badge bg-primary">Scalar</span></div>
+                    <div class="col-auto"><span class="badge bg-success">IN</span></div>
+                    <div class="col-auto"><span class="badge bg-warning text-dark">EXISTS</span></div>
+                    <div class="col-auto"><span class="badge bg-danger">FROM (Inline View)</span></div>
+                </div>
+
+                <h6 class="text-primary fw-semibold small">Scalar Subquery — tek değer döndürür</h6>
+                <pre class="bg-dark text-light p-3 rounded mb-3" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Ortalama piyasa değerinin üzerindeki oyuncular
+SELECT first_name, last_name, market_value
+FROM Player
+WHERE market_value > (
+    SELECT AVG(market_value) FROM Player WHERE market_value IS NOT NULL
+)
+ORDER BY market_value DESC;</code></pre>
+
+                <h6 class="text-success fw-semibold small">IN Subquery — liste döndürür</h6>
+                <pre class="bg-dark text-light p-3 rounded mb-3" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- 2024/25 sezonunda yer alan kulüpler
+SELECT name, city, stadium FROM Club
+WHERE club_id IN (
+    SELECT DISTINCT home_club_id FROM `Match` WHERE season = '2024/25'
+    UNION
+    SELECT DISTINCT away_club_id FROM `Match` WHERE season = '2024/25'
+);
+
+-- Hiç transfer olmamış oyuncular
+SELECT first_name, last_name FROM Player
+WHERE player_id NOT IN (SELECT DISTINCT player_id FROM Transfer);</code></pre>
+
+                <h6 class="text-warning fw-semibold small">EXISTS Subquery — varlık kontrolü</h6>
+                <pre class="bg-dark text-light p-3 rounded mb-3" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Hâlâ sakatlı olan oyuncular
+SELECT p.first_name, p.last_name, c.name AS club
+FROM Player p JOIN Club c ON p.club_id = c.club_id
+WHERE EXISTS (
+    SELECT 1 FROM Injury i
+    WHERE i.player_id = p.player_id AND i.end_date IS NULL
+);</code></pre>
+
+                <h6 class="text-danger fw-semibold small">FROM Subquery (Inline View)</h6>
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Maç başına gol ortalaması ≥ 0.5 olan oyuncular
+SELECT *
+FROM (
+    SELECT
+        CONCAT(p.first_name,' ',p.last_name)                   AS player,
+        c.name                                                  AS club,
+        SUM(ps.goals)                                          AS total_goals,
+        COUNT(DISTINCT ps.match_id)                            AS matches,
+        ROUND(SUM(ps.goals)/COUNT(DISTINCT ps.match_id), 2)    AS goals_per_match
+    FROM PlayerStatistics ps
+    JOIN Player  p ON ps.player_id = p.player_id
+    JOIN `Match` m ON ps.match_id  = m.match_id
+    JOIN Club    c ON p.club_id    = c.club_id
+    WHERE m.season = '2024/25'
+    GROUP BY p.player_id
+) AS season_stats
+WHERE goals_per_match >= 0.5
+ORDER BY goals_per_match DESC;</code></pre>
+            </div>
+        </div>
+
+        <!-- ── 5. CREATE TABLE (DDL) ── -->
+        <div id="ddl" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-table me-2"></i>
+                <strong>5. CREATE TABLE (DDL)</strong>
+                <small class="ms-2 opacity-75">Data Definition Language — Şema tanımları</small>
+            </div>
+            <div class="card-body">
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <span class="badge" style="background:#ffc107;color:#000;">PK — Primary Key</span>
+                    <span class="badge bg-primary">FK — Foreign Key</span>
+                    <span class="badge bg-success">UQ — Unique</span>
+                    <span class="badge bg-secondary">CHECK — Kısıt</span>
+                </div>
+
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- ─────────────────────────────────────
+--  KULÜP TABLOSU
+-- ─────────────────────────────────────
+CREATE TABLE Club (
+    club_id   INT          NOT NULL AUTO_INCREMENT,
+    name      VARCHAR(100) NOT NULL,
+    city      VARCHAR(100),
+    stadium   VARCHAR(150),
+    capacity  INT          CHECK (capacity > 0),
+    founded   INT          CHECK (founded BETWEEN 1800 AND 2100),
+    CONSTRAINT pk_club    PRIMARY KEY (club_id),
+    CONSTRAINT uq_club_name UNIQUE (name)
+);
+
+-- ─────────────────────────────────────
+--  OYUNCU TABLOSU
+-- ─────────────────────────────────────
+CREATE TABLE Player (
+    player_id      INT   NOT NULL AUTO_INCREMENT,
+    first_name     VARCHAR(60) NOT NULL,
+    last_name      VARCHAR(60) NOT NULL,
+    nationality    VARCHAR(60),
+    date_of_birth  DATE,
+    position       ENUM('Goalkeeper','Defender','Midfielder','Forward') NOT NULL,
+    jersey_number  TINYINT CHECK (jersey_number BETWEEN 1 AND 99),
+    club_id        INT,
+    market_value   DECIMAL(12,2) CHECK (market_value >= 0),
+    contract_end   DATE,
+    PRIMARY KEY (player_id),
+    FOREIGN KEY (club_id) REFERENCES Club(club_id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- ─────────────────────────────────────
+--  MAÇ TABLOSU
+-- ─────────────────────────────────────
+CREATE TABLE `Match` (
+    match_id      INT         NOT NULL AUTO_INCREMENT,
+    home_club_id  INT         NOT NULL,
+    away_club_id  INT         NOT NULL,
+    match_date    DATE        NOT NULL,
+    home_score    TINYINT     DEFAULT 0,
+    away_score    TINYINT     DEFAULT 0,
+    season        VARCHAR(10) NOT NULL,
+    gameweek      TINYINT,
+    PRIMARY KEY (match_id),
+    FOREIGN KEY (home_club_id) REFERENCES Club(club_id),
+    FOREIGN KEY (away_club_id) REFERENCES Club(club_id),
+    CONSTRAINT chk_different_clubs CHECK (home_club_id <> away_club_id)
+);
+
+-- ─────────────────────────────────────
+--  OYUNCU İSTATİSTİKLERİ
+-- ─────────────────────────────────────
+CREATE TABLE PlayerStatistics (
+    stat_id         INT  NOT NULL AUTO_INCREMENT,
+    player_id       INT  NOT NULL,
+    match_id        INT  NOT NULL,
+    goals           TINYINT  DEFAULT 0,
+    assists         TINYINT  DEFAULT 0,
+    yellow_cards    TINYINT  DEFAULT 0,
+    red_cards       TINYINT  DEFAULT 0,
+    minutes_played  SMALLINT DEFAULT 0,
+    shots_on_target TINYINT  DEFAULT 0,
+    PRIMARY KEY (stat_id),
+    UNIQUE KEY uq_player_match (player_id, match_id),
+    FOREIGN KEY (player_id) REFERENCES Player(player_id)    ON DELETE CASCADE,
+    FOREIGN KEY (match_id)  REFERENCES `Match`(match_id)    ON DELETE CASCADE
+);
+
+-- ─────────────────────────────────────
+--  SAKATLAMA TABLOSU
+-- ─────────────────────────────────────
+CREATE TABLE Injury (
+    injury_id      INT  NOT NULL AUTO_INCREMENT,
+    player_id      INT  NOT NULL,
+    injury_type    VARCHAR(100),
+    start_date     DATE NOT NULL,
+    end_date       DATE,
+    matches_missed TINYINT DEFAULT 0,
+    PRIMARY KEY (injury_id),
+    FOREIGN KEY (player_id) REFERENCES Player(player_id) ON DELETE CASCADE
+);</code></pre>
+            </div>
+        </div>
+
+        <!-- ── 6. INSERT INTO ── -->
+        <div id="insert" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-plus-circle me-2"></i>
+                <strong>6. INSERT INTO</strong>
+                <small class="ms-2 opacity-75">DML — Veri ekleme yöntemleri</small>
+            </div>
+            <div class="card-body">
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- ① Tekli INSERT
+INSERT INTO Club (name, city, stadium, capacity, founded)
+VALUES ('Manchester City', 'Manchester', 'Etihad Stadium', 55017, 1880);
+
+-- ② Çoklu INSERT (batch — verimli)
+INSERT INTO Club (name, city, stadium, capacity, founded) VALUES
+    ('Arsenal',        'London',     'Emirates Stadium',          60704, 1886),
+    ('Liverpool',      'Liverpool',  'Anfield',                   53394, 1892),
+    ('Chelsea',        'London',     'Stamford Bridge',           40341, 1905),
+    ('Tottenham',      'London',     'Tottenham Hotspur Stadium', 62850, 1882);
+
+-- ③ Oyuncu INSERT — tüm alanlar
+INSERT INTO Player
+    (first_name, last_name, nationality, date_of_birth,
+     position, jersey_number, club_id, market_value, contract_end)
+VALUES
+    ('Erling',  'Haaland', 'Norwegian', '2000-07-21', 'Forward',    9,  1, 180000000, '2027-06-30'),
+    ('Bukayo',  'Saka',    'English',   '2001-09-05', 'Midfielder', 7,  2, 110000000, '2027-06-30'),
+    ('Mohamed', 'Salah',   'Egyptian',  '1992-06-15', 'Forward',   11,  3,  60000000, '2025-06-30');
+
+-- ④ INSERT ... SELECT: Forvetleri ayrı tabloya kopyala
+CREATE TABLE TopForwards AS
+SELECT player_id, first_name, last_name, club_id, market_value
+FROM Player
+WHERE position = 'Forward' AND market_value > 50000000;
+
+-- ⑤ UPSERT — ON DUPLICATE KEY UPDATE
+INSERT INTO LeagueStandings
+    (club_id, season, played, won, drawn, lost, goals_for, goals_against)
+VALUES (1, '2024/25', 38, 26, 5, 7, 96, 45)
+ON DUPLICATE KEY UPDATE
+    played = VALUES(played), won = VALUES(won),
+    drawn  = VALUES(drawn),  lost = VALUES(lost),
+    goals_for = VALUES(goals_for), goals_against = VALUES(goals_against);</code></pre>
+            </div>
+        </div>
+
+        <!-- ── 7. AGGREGATE + CORRELATED ── -->
+        <div id="aggregate" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-sigma me-2"></i>
+                <strong>7. Aggregate Functions + Correlated Subquery</strong>
+                <small class="ms-2 opacity-75">COUNT, SUM, AVG, WINDOW, Correlated</small>
+            </div>
+            <div class="card-body">
+
+                <h6 class="fw-semibold small text-muted text-uppercase mb-2" style="letter-spacing:.5px;">Aggregate Functions + WINDOW</h6>
+                <pre class="bg-dark text-light p-3 rounded mb-3" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Sezon özeti
+SELECT
+    COUNT(*)                                  AS total_clubs,
+    SUM(goals_for)                            AS total_goals,
+    ROUND(AVG(goals_for - goals_against), 2)  AS avg_goal_diff,
+    MAX(won * 3 + drawn)                      AS highest_points
+FROM LeagueStandings WHERE season = '2024/25';
+
+-- WINDOW fonksiyonları: RANK + kümülatif puan
+SELECT
+    c.name,
+    ls.won * 3 + ls.drawn                                               AS pts,
+    RANK() OVER (ORDER BY (ls.won*3+ls.drawn) DESC)                     AS rank_pos,
+    SUM(ls.won * 3 + ls.drawn)
+        OVER (ORDER BY (ls.won*3+ls.drawn) DESC
+              ROWS UNBOUNDED PRECEDING)                                 AS cumulative_pts,
+    ROUND(AVG(ls.won * 3 + ls.drawn)
+        OVER (ORDER BY (ls.won*3+ls.drawn) DESC
+              ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1)             AS moving_avg_3
+FROM LeagueStandings ls
+JOIN Club c ON ls.club_id = c.club_id
+WHERE ls.season = '2024/25'
+ORDER BY pts DESC;</code></pre>
+
+                <div class="alert alert-info py-2 small">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <strong>Correlated Subquery:</strong> Dış sorgunun her satırı için ayrı ayrı çalışır. İç sorgu dış sorgunun kolonuna referans verir.
+                </div>
+
+                <h6 class="fw-semibold small text-muted text-uppercase mb-2" style="letter-spacing:.5px;">Correlated Subquery Örnekleri</h6>
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Her oyuncuyu kendi kulübünün ortalama değeriyle karşılaştır
+-- (İç sorgu dış sorgunun p.club_id'sine referans verir ↓)
+SELECT
+    p.first_name, p.last_name,
+    p.market_value,
+    c.name AS club,
+    (
+        SELECT ROUND(AVG(p2.market_value), 2)
+        FROM   Player p2
+        WHERE  p2.club_id = p.club_id          -- ← dış sorguya referans
+          AND  p2.market_value IS NOT NULL
+    ) AS club_avg_value,
+    CASE
+        WHEN p.market_value > (
+            SELECT AVG(p3.market_value) FROM Player p3
+            WHERE p3.club_id = p.club_id AND p3.market_value IS NOT NULL
+        ) THEN 'Ortalamanın Üstünde'
+        ELSE 'Ortalamanın Altında'
+    END AS vs_avg
+FROM Player p JOIN Club c ON p.club_id = c.club_id
+WHERE p.market_value IS NOT NULL
+ORDER BY c.name, p.market_value DESC;
+
+-- Her oyuncunun tek maçtaki en yüksek golü
+SELECT
+    CONCAT(p.first_name,' ',p.last_name) AS player,
+    (
+        SELECT MAX(ps2.goals)
+        FROM   PlayerStatistics ps2
+        WHERE  ps2.player_id = p.player_id    -- ← correlated
+    ) AS best_match_goals
+FROM Player p
+WHERE p.position = 'Forward'
+ORDER BY best_match_goals DESC;</code></pre>
+            </div>
+        </div>
+
+        <!-- ── 8. DB OBJECTS ── -->
+        <div id="objects" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-layers me-2"></i>
+                <strong>8. Advanced SQL + Database Objects</strong>
+                <small class="ms-2 opacity-75">VIEW, INDEX, CTE</small>
+            </div>
+            <div class="card-body">
+
+                <h6 class="fw-semibold small text-muted text-uppercase mb-2" style="letter-spacing:.5px;">VIEW — Sanal Tablolar</h6>
+                <pre class="bg-dark text-light p-3 rounded mb-3" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Projede kullanılan gerçek view: aktif sakatlıklar
+CREATE VIEW v_active_injuries AS
+SELECT
+    CONCAT(p.first_name,' ',p.last_name)  AS player_name,
+    c.name                                AS club,
+    i.injury_type,
+    DATEDIFF(CURDATE(), i.start_date)     AS days_injured,
+    i.matches_missed
+FROM   Injury i
+JOIN   Player p ON i.player_id  = p.player_id
+LEFT JOIN Club c ON p.club_id   = c.club_id
+WHERE  i.end_date IS NULL OR i.end_date >= CURDATE();
+
+-- Kullanımı (app.py'de bu şekilde çağrılıyor):
+SELECT player_name, club, injury_type, days_injured
+FROM v_active_injuries
+ORDER BY days_injured DESC LIMIT 5;</code></pre>
+
+                <h6 class="fw-semibold small text-muted text-uppercase mb-2" style="letter-spacing:.5px;">INDEX — Performans</h6>
+                <pre class="bg-dark text-light p-3 rounded mb-3" style="font-size:12px; line-height:1.7;"><code class="language-sql">-- Sık sorgulanan kolonlara index ekle
+CREATE INDEX idx_player_club       ON Player(club_id);
+CREATE INDEX idx_player_position   ON Player(position);
+CREATE INDEX idx_match_season      ON `Match`(season);
+CREATE INDEX idx_match_date        ON `Match`(match_date);
+
+-- Bileşik index — çok koşullu sorgular için
+CREATE INDEX idx_standings_s_c     ON LeagueStandings(season, club_id);
+CREATE INDEX idx_stats_player_match ON PlayerStatistics(player_id, match_id);</code></pre>
+
+                <h6 class="fw-semibold small text-muted text-uppercase mb-2" style="letter-spacing:.5px;">CTE (WITH) — Okunabilir Karmaşık Sorgular</h6>
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">WITH
+top_scorers AS (
+    SELECT p.player_id, CONCAT(p.first_name,' ',p.last_name) AS player,
+           p.club_id, SUM(ps.goals) AS goals
+    FROM PlayerStatistics ps
+    JOIN Player  p ON ps.player_id = p.player_id
+    JOIN `Match` m ON ps.match_id  = m.match_id
+    WHERE m.season = '2024/25'
+    GROUP BY p.player_id
+    ORDER BY goals DESC LIMIT 5
+),
+club_values AS (
+    SELECT club_id, SUM(market_value) AS squad_value
+    FROM Player WHERE market_value IS NOT NULL
+    GROUP BY club_id
+)
+SELECT ts.player, ts.goals, c.name AS club, cv.squad_value
+FROM top_scorers ts
+JOIN Club        c  ON ts.club_id = c.club_id
+JOIN club_values cv ON ts.club_id = cv.club_id
+ORDER BY ts.goals DESC;</code></pre>
+            </div>
+        </div>
+
+        <!-- ── 9. PL/SQL ── -->
+        <div id="plsql" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-gear-wide-connected me-2"></i>
+                <strong>9. Advanced Database Programming — PL/SQL</strong>
+                <small class="ms-2 opacity-75">Stored Procedure, Function, Trigger, Cursor</small>
+            </div>
+            <div class="card-body">
+
+                <h6 class="fw-semibold small text-muted text-uppercase mb-2" style="letter-spacing:.5px;">
+                    <span class="badge bg-danger me-1">Stored Procedure</span> sp_update_standings — projede kullanılan
+                </h6>
+                <pre class="bg-dark text-light p-3 rounded mb-3" style="font-size:12px; line-height:1.7;"><code class="language-sql">DELIMITER $$
+
+CREATE PROCEDURE sp_update_standings(IN p_match_id INT)
+BEGIN
+    DECLARE v_home_id    INT;
+    DECLARE v_away_id    INT;
+    DECLARE v_home_score TINYINT;
+    DECLARE v_away_score TINYINT;
+    DECLARE v_season     VARCHAR(10);
+
+    SELECT home_club_id, away_club_id, home_score, away_score, season
+    INTO   v_home_id, v_away_id, v_home_score, v_away_score, v_season
+    FROM   `Match` WHERE match_id = p_match_id;
+
+    INSERT IGNORE INTO LeagueStandings (club_id, season)
+    VALUES (v_home_id, v_season), (v_away_id, v_season);
+
+    -- Ev sahibi güncelle
+    UPDATE LeagueStandings
+    SET played  = played + 1,
+        goals_for     = goals_for     + v_home_score,
+        goals_against = goals_against + v_away_score,
+        won   = won   + IF(v_home_score > v_away_score, 1, 0),
+        drawn = drawn + IF(v_home_score = v_away_score, 1, 0),
+        lost  = lost  + IF(v_home_score < v_away_score, 1, 0)
+    WHERE club_id = v_home_id AND season = v_season;
+
+    -- Deplasman güncelle
+    UPDATE LeagueStandings
+    SET played  = played + 1,
+        goals_for     = goals_for     + v_away_score,
+        goals_against = goals_against + v_home_score,
+        won   = won   + IF(v_away_score > v_home_score, 1, 0),
+        drawn = drawn + IF(v_away_score = v_home_score, 1, 0),
+        lost  = lost  + IF(v_away_score < v_home_score, 1, 0)
+    WHERE club_id = v_away_id AND season = v_season;
+END$$
+DELIMITER ;
+
+-- Python'da çağırma (app.py):
+-- cur.callproc('sp_update_standings', (mid,))</code></pre>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold small text-muted text-uppercase mb-2" style="letter-spacing:.5px;"><span class="badge bg-success me-1">Function</span></h6>
+                        <pre class="bg-dark text-light p-3 rounded" style="font-size:11.5px; line-height:1.7;"><code class="language-sql">DELIMITER $$
+CREATE FUNCTION fn_contributions(
+    p_player_id INT,
+    p_season    VARCHAR(10)
+) RETURNS INT
+READS SQL DATA DETERMINISTIC
+BEGIN
+    DECLARE v_total INT DEFAULT 0;
+    SELECT COALESCE(SUM(ps.goals+ps.assists),0)
+    INTO   v_total
+    FROM   PlayerStatistics ps
+    JOIN   `Match` m ON ps.match_id = m.match_id
+    WHERE  ps.player_id = p_player_id
+      AND  m.season     = p_season;
+    RETURN v_total;
+END$$
+DELIMITER ;
+
+-- Kullanım:
+SELECT first_name, last_name,
+  fn_contributions(player_id,'2024/25') AS contrib
+FROM Player ORDER BY contrib DESC LIMIT 5;</code></pre>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold small text-muted text-uppercase mb-2" style="letter-spacing:.5px;"><span class="badge bg-warning text-dark me-1">Trigger</span></h6>
+                        <pre class="bg-dark text-light p-3 rounded" style="font-size:11.5px; line-height:1.7;"><code class="language-sql">DELIMITER $$
+
+-- Transfer sonrası kulüp güncelle
+CREATE TRIGGER trg_after_transfer
+AFTER INSERT ON Transfer
+FOR EACH ROW
+BEGIN
+    UPDATE Player
+    SET    club_id = NEW.to_club_id
+    WHERE  player_id = NEW.player_id;
+END$$
+
+-- Negatif skoru engelle
+CREATE TRIGGER trg_validate_score
+BEFORE INSERT ON `Match`
+FOR EACH ROW
+BEGIN
+    IF NEW.home_score < 0
+    OR NEW.away_score < 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT =
+                'Skor negatif olamaz!';
+    END IF;
+END$$
+DELIMITER ;</code></pre>
+                    </div>
+                </div>
+
+                <h6 class="fw-semibold small text-muted text-uppercase mt-3 mb-2" style="letter-spacing:.5px;"><span class="badge bg-secondary me-1">Cursor</span> Satır satır işlem</h6>
+                <pre class="bg-dark text-light p-3 rounded" style="font-size:12px; line-height:1.7;"><code class="language-sql">DELIMITER $$
+CREATE PROCEDURE sp_recalculate_season(IN p_season VARCHAR(10))
+BEGIN
+    DECLARE v_match_id INT;
+    DECLARE v_done     INT DEFAULT FALSE;
+
+    DECLARE cur_matches CURSOR FOR
+        SELECT match_id FROM `Match`
+        WHERE  season = p_season ORDER BY match_date;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET v_done = TRUE;
+
+    DELETE FROM LeagueStandings WHERE season = p_season;
+
+    OPEN cur_matches;
+    read_loop: LOOP
+        FETCH cur_matches INTO v_match_id;
+        IF v_done THEN LEAVE read_loop; END IF;
+        CALL sp_update_standings(v_match_id);
+    END LOOP;
+    CLOSE cur_matches;
+
+    SELECT CONCAT(p_season, ' sezonu yeniden hesaplandı.') AS result;
+END$$
+DELIMITER ;
+
+CALL sp_recalculate_season('2024/25');</code></pre>
+            </div>
+        </div>
+
+        <!-- ── 10. ER DIAGRAM ── -->
+        <div id="er" class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-pl-purple text-white">
+                <i class="bi bi-diagram-2 me-2"></i>
+                <strong>10. ER Diyagramı</strong>
+                <small class="ms-2 opacity-75">Entity-Relationship — tüm tablolar ve ilişkiler</small>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-secondary py-2 small mb-3">
+                    <i class="bi bi-info-circle me-1"></i>
+                    <code>||--o{</code> = Bire-çok &nbsp;|&nbsp;
+                    <code>||--||</code> = Bire-bir &nbsp;|&nbsp;
+                    <code>}o--o{</code> = Çoka-çok
+                </div>
+                <div id="er-diagram" class="bg-light rounded p-3" style="overflow-x:auto; min-height:200px;">
+                    <div class="text-center text-muted py-4">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        Diyagram yükleniyor…
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /col-lg-9 -->
+</div><!-- /row -->
+
+{% endblock %}
+
+
+{% block scripts %}
+<!-- Highlight.js -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+    document.querySelectorAll('pre code').forEach(el => {
+        hljs.highlightElement(el);
+    });
+</script>
+
+<!-- Mermaid ER Diagram -->
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({
+    startOnLoad: false,
+    theme: 'default',
+    er: { useMaxWidth: true, layoutDirection: 'LR', entityPadding: 12 }
+});
+const diagram = `erDiagram
+  Club {
+    int club_id PK
+    varchar name UK
+    varchar city
+    varchar stadium
+    int capacity
+    int founded
+  }
+  Coach {
+    int coach_id PK
+    varchar first_name
+    varchar last_name
+    int club_id FK
+  }
+  Player {
+    int player_id PK
+    varchar first_name
+    varchar last_name
+    enum position
+    decimal market_value
+    int club_id FK
+  }
+  Match {
+    int match_id PK
+    int home_club_id FK
+    int away_club_id FK
+    date match_date
+    varchar season
+    tinyint gameweek
+  }
+  PlayerStatistics {
+    int stat_id PK
+    int player_id FK
+    int match_id FK
+    tinyint goals
+    tinyint assists
+    smallint minutes_played
+  }
+  Transfer {
+    int transfer_id PK
+    int player_id FK
+    int from_club_id FK
+    int to_club_id FK
+    decimal transfer_fee
+    varchar season
+  }
+  Injury {
+    int injury_id PK
+    int player_id FK
+    varchar injury_type
+    date start_date
+    date end_date
+  }
+  LeagueStandings {
+    int standing_id PK
+    int club_id FK
+    varchar season
+    tinyint won
+    tinyint drawn
+    tinyint lost
+    smallint goals_for
+  }
+  Club     ||--o{ Coach           : "manages"
+  Club     ||--o{ Player          : "has"
+  Club     ||--o{ Match           : "home"
+  Club     ||--o{ Match           : "away"
+  Club     ||--o{ LeagueStandings : "tracks"
+  Player   ||--o{ PlayerStatistics : "plays"
+  Player   ||--o{ Transfer        : "moves"
+  Player   ||--o{ Injury          : "suffers"
+  Match    ||--o{ PlayerStatistics : "records"
+`;
+try {
+    const { svg } = await mermaid.render('er-svg', diagram);
+    document.getElementById('er-diagram').innerHTML = svg;
+} catch(e) {
+    document.getElementById('er-diagram').innerHTML =
+        '<p class="text-muted text-center py-3"><i class="bi bi-exclamation-circle me-1"></i>Diyagram yüklenemedi. Sayfayı yenileyin.</p>';
+}
+</script>
+
+<!-- ScrollSpy aktivasyonu -->
+<script>
+const scrollSpy = new bootstrap.ScrollSpy(document.body, {
+    target: '#guide-nav',
+    smoothScroll: true,
+    offset: 80
+});
+</script>
+{% endblock %}

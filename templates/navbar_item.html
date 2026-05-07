@@ -1,0 +1,7 @@
+<!-- base.html'deki Queries nav-item'ının HEMEN ALTINA ekle -->
+<li class="nav-item">
+    <a class="nav-link {% if request.endpoint=='guide' %}active{% endif %}"
+       href="{{ url_for('guide') }}">
+        <i class="bi bi-journal-code me-1"></i>DB Rehberi
+    </a>
+</li>

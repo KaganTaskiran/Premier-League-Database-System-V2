@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 import mysql.connector
+import re
 from config import DB_CONFIG, SECRET_KEY
 
 app = Flask(__name__)
@@ -33,6 +34,49 @@ def execute(sql, params=None):
     cur.close()
     conn.close()
     return last_id
+
+
+def run_custom_select(sql):
+    sql_clean = sql.strip()
+
+    if not sql_clean:
+        raise ValueError("SQL query cannot be empty.")
+
+    # Çoklu sorguyu engeller: SELECT * FROM Player; DROP TABLE Player;
+    if ";" in sql_clean[:-1]:
+        raise ValueError("Only one SQL statement is allowed.")
+
+    # Sadece SELECT veya WITH sorgularına izin verilir
+    if not re.match(r"^(SELECT|WITH)\s+", sql_clean, re.IGNORECASE):
+        raise ValueError("Only SELECT queries are allowed.")
+
+    # Veritabanını değiştirebilecek komutları engelle
+    forbidden_keywords = [
+        "INSERT", "UPDATE", "DELETE", "DROP", "ALTER", "TRUNCATE",
+        "CREATE", "REPLACE", "GRANT", "REVOKE", "CALL"
+    ]
+
+    for keyword in forbidden_keywords:
+        if re.search(rf"\b{keyword}\b", sql_clean, re.IGNORECASE):
+            raise ValueError(f"Forbidden SQL keyword detected: {keyword}")
+
+    conn = get_db()
+    cur = conn.cursor(dictionary=True)
+
+    try:
+        cur.execute(sql_clean)
+        rows = cur.fetchall()
+
+        if rows:
+            columns = list(rows[0].keys())
+        else:
+            columns = [desc[0] for desc in cur.description] if cur.description else []
+
+        return columns, rows
+
+    finally:
+        cur.close()
+        conn.close()
 
 
 # ---------------------------------------------------------------------------
@@ -234,19 +278,24 @@ def players():
         WHERE 1=1
     """
     params = []
+
     if pos_filter:
         sql += " AND p.position = %s"
         params.append(pos_filter)
+
     if club_filter:
         sql += " AND p.club_id = %s"
         params.append(club_filter)
+
     if search:
         sql += " AND (p.first_name LIKE %s OR p.last_name LIKE %s)"
         params += [f'%{search}%', f'%{search}%']
+
     sql += " ORDER BY c.name, p.position, p.last_name"
 
     player_list = query(sql, params)
     all_clubs   = query("SELECT club_id, name FROM Club ORDER BY name")
+
     return render_template('players.html',
                            players=player_list,
                            all_clubs=all_clubs,
@@ -265,6 +314,7 @@ def player_detail(player_id):
         LEFT JOIN Club c ON p.club_id = c.club_id
         WHERE p.player_id = %s
     """, (player_id,), fetchone=True)
+
     if not player:
         flash('Player not found.', 'danger')
         return redirect(url_for('players'))
@@ -313,14 +363,17 @@ def player_detail(player_id):
     """, (player_id,))
 
     return render_template('player_detail.html',
-                           player=player, stats=stats,
+                           player=player,
+                           stats=stats,
                            season_totals=season_totals,
-                           transfers=transfers, injuries=injuries)
+                           transfers=transfers,
+                           injuries=injuries)
 
 
 @app.route('/players/add', methods=['GET', 'POST'])
 def add_player():
     all_clubs = query("SELECT club_id, name FROM Club ORDER BY name")
+
     if request.method == 'POST':
         try:
             execute("""
@@ -339,10 +392,13 @@ def add_player():
                 request.form.get('market_value') or None,
                 request.form.get('contract_end') or None,
             ))
+
             flash('Player added successfully!', 'success')
             return redirect(url_for('players'))
+
         except Exception as e:
             flash(f'Error: {e}', 'danger')
+
     return render_template('add_player.html', all_clubs=all_clubs)
 
 
@@ -353,6 +409,7 @@ def add_player():
 @app.route('/matches')
 def matches():
     season = request.args.get('season', '2024/25')
+
     rows = query("""
         SELECT m.match_id, m.match_date, m.gameweek, m.season,
                hc.name AS home_club, hc.club_id AS home_id,
@@ -366,13 +423,17 @@ def matches():
     """, (season,))
 
     seasons = query("SELECT DISTINCT season FROM `Match` ORDER BY season DESC")
-    return render_template('matches.html', matches=rows,
-                           season=season, seasons=seasons)
+
+    return render_template('matches.html',
+                           matches=rows,
+                           season=season,
+                           seasons=seasons)
 
 
 @app.route('/matches/add', methods=['GET', 'POST'])
 def add_match():
     all_clubs = query("SELECT club_id, name FROM Club ORDER BY name")
+
     if request.method == 'POST':
         try:
             mid = execute("""
@@ -388,16 +449,20 @@ def add_match():
                 request.form['season'],
                 request.form.get('gameweek') or None,
             ))
+
             conn = get_db()
             cur = conn.cursor()
             cur.callproc('sp_update_standings', (mid,))
             conn.commit()
             cur.close()
             conn.close()
+
             flash('Match added and standings updated!', 'success')
             return redirect(url_for('matches'))
+
         except Exception as e:
             flash(f'Error: {e}', 'danger')
+
     return render_template('add_match.html', all_clubs=all_clubs)
 
 
@@ -415,6 +480,7 @@ def match_detail(match_id):
         JOIN Club ac ON m.away_club_id = ac.club_id
         WHERE m.match_id = %s
     """, (match_id,), fetchone=True)
+
     if not match:
         flash('Maç bulunamadı.', 'danger')
         return redirect(url_for('matches'))
@@ -446,10 +512,12 @@ def match_detail(match_id):
     """, (match_id,))
 
     return render_template('match_detail.html',
-        match=match,
-        home_events=home_events, away_events=away_events,
-        home_lineup=home_lineup, away_lineup=away_lineup,
-        player_stats=player_stats)
+                           match=match,
+                           home_events=home_events,
+                           away_events=away_events,
+                           home_lineup=home_lineup,
+                           away_lineup=away_lineup,
+                           player_stats=player_stats)
 
 
 # ---------------------------------------------------------------------------
@@ -511,11 +579,13 @@ def statistics():
     """, (season,))
 
     seasons = query("SELECT DISTINCT season FROM `Match` ORDER BY season DESC")
+
     return render_template('statistics.html',
                            top_scorers=top_scorers,
                            top_assisters=top_assisters,
                            club_stats=club_stats,
-                           season=season, seasons=seasons)
+                           season=season,
+                           seasons=seasons)
 
 
 # ---------------------------------------------------------------------------
@@ -537,10 +607,14 @@ def transfers():
         JOIN Club     tc ON t.to_club_id   = tc.club_id
         ORDER BY t.transfer_date DESC
     """)
+
     all_clubs   = query("SELECT club_id, name FROM Club ORDER BY name")
     all_players = query("SELECT player_id, first_name, last_name FROM Player ORDER BY last_name")
-    return render_template('transfers.html', transfers=rows,
-                           all_clubs=all_clubs, all_players=all_players)
+
+    return render_template('transfers.html',
+                           transfers=rows,
+                           all_clubs=all_clubs,
+                           all_players=all_players)
 
 
 @app.route('/transfers/add', methods=['POST'])
@@ -557,9 +631,12 @@ def add_transfer():
             request.form.get('transfer_fee') or None,
             request.form.get('season') or None,
         ))
+
         flash('Transfer recorded successfully!', 'success')
+
     except Exception as e:
         flash(f'Error: {e}', 'danger')
+
     return redirect(url_for('transfers'))
 
 
@@ -583,8 +660,12 @@ def injuries():
         LEFT JOIN Club c ON p.club_id = c.club_id
         ORDER BY i.start_date DESC
     """)
+
     all_players = query("SELECT player_id, first_name, last_name FROM Player ORDER BY last_name")
-    return render_template('injuries.html', injuries=all_injuries, all_players=all_players)
+
+    return render_template('injuries.html',
+                           injuries=all_injuries,
+                           all_players=all_players)
 
 
 @app.route('/injuries/add', methods=['POST'])
@@ -600,9 +681,12 @@ def add_injury():
             request.form.get('end_date') or None,
             request.form.get('matches_missed') or 0,
         ))
+
         flash('Injury record added!', 'success')
+
     except Exception as e:
         flash(f'Error: {e}', 'danger')
+
     return redirect(url_for('injuries'))
 
 
@@ -610,7 +694,7 @@ def add_injury():
 # ANALYTICAL QUERIES PAGE
 # ---------------------------------------------------------------------------
 
-@app.route('/queries')
+@app.route('/queries', methods=['GET', 'POST'])
 def analytical_queries():
     nationality = query("""
         SELECT p.nationality, COUNT(*) AS player_count
@@ -649,12 +733,34 @@ def analytical_queries():
         ORDER BY contributions DESC LIMIT 10
     """)
 
+    custom_sql = ""
+    custom_columns = []
+    custom_rows = []
+    custom_error = None
+
+    if request.method == 'POST':
+        custom_sql = request.form.get('custom_sql', '')
+
+        try:
+            custom_columns, custom_rows = run_custom_select(custom_sql)
+        except Exception as e:
+            custom_error = str(e)
+
     return render_template('queries.html',
                            nationality=nationality,
                            avg_value=avg_value,
                            squad_value=squad_value,
-                           contributions=contributions)
+                           contributions=contributions,
+                           custom_sql=custom_sql,
+                           custom_columns=custom_columns,
+                           custom_rows=custom_rows,
+                           custom_error=custom_error)
+
+
+@app.route('/guide')
+def guide():
+    return render_template('guide.html')
 
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=5001)
